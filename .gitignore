@@ -1,3 +1,9 @@
+#Local AI models
+models/
+
+#Vevv
+.venv/
+
 # Environment variables
 .env
 .env.*
