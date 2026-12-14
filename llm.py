@@ -6,6 +6,7 @@ class LocalLLM:
         self.max_tokens = max_tokens
         self.temperature = temperature
 
+
     def generate(self, prompt:str, temperature: float = None, stop: list[str] = None):
         kwargs = {
             "prompt": prompt,
@@ -17,7 +18,7 @@ class LocalLLM:
 
         response = self.llm(**kwargs)
         return response["choices"][0]["text"].strip()
-    
+
 
     def generate_qwen(self, prompt:str, temperature: float = None, stop: list[str] = None):
         response = self.llm.create_chat_completion(
