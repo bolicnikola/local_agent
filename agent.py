@@ -1,6 +1,5 @@
 from llm import LocalLLM
 
-
 class Agent:
 
     def __init__(self,model_path):
