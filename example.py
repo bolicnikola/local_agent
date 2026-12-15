@@ -13,11 +13,22 @@ def chat_with_role():
     response = agent.generate_with_role("Explain what an AI agent is?")
     print(f"Response: {response}")
 
+def structured_output():
+    agent = Agent("models/Llama-3.2-3B-Instruct-Q4_K_M.gguf")
+    schema = """{
+    "topic": string,
+    "difficulty": "beginner" | "intermediate" | "advanced"
+    }"""
+
+    result = agent.generate_structured("Explain quantum computing",schema)
+
+    print(f"Structured result: {result}")
+
 def main():
     try:
         basic_chat()
         print("\n" + "="*20)
-        chat_with_role()
+        structured_output()
     except Exception as e:
         print(f"\n Unexpected error: {e}")
 

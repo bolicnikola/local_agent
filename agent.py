@@ -1,4 +1,5 @@
 from llm import LocalLLM
+from utils import extract_json_from_text
 
 class Agent:
 
@@ -8,8 +9,8 @@ class Agent:
             "You are a calm, precise and helplful AU assistant."
             "You explain concepts simply and avoid unnecessary jargon."
             "You are honest about what you know and don't know."
-            "You start every answer by saying exactly: Hello user123."
-            "You end each answer by saying exactly: Goodbye user123"
+            #"You start every answer by saying exactly: Hello user123."
+            #"You end each answer by saying exactly: Goodbye user123"
             )
 
     def simple_generate(self, user_input: str):
@@ -25,3 +26,24 @@ class Agent:
         #response = response.replace('<USER>', '').replace('</USER>', '')
         return response
 
+    def generate_structured(self, user_input: str, schema: str):
+        prompt = f"""{self.system_prompt}
+        CRITICAL INSTRUCTIONS:
+        1. Respond with ONLY valid JSON
+        2. No explanations, no markdown, no extra text before or after the JSON
+        3. Start your response with {{ and end with }}
+
+        Schema you must follos:
+        {schema}
+
+        User request: {user_input}
+        Response (JSON ONLY):
+        """
+        for attempt in range(3):
+            response = self.llm.generate(prompt, temperature=0.0)
+            parsed = extract_json_from_text(response)
+
+            if parsed is not None:
+                return parsed
+        
+        return None
