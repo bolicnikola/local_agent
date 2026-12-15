@@ -1,5 +1,6 @@
 from llm import LocalLLM
 from utils import extract_json_from_text
+from tools import execute_tool
 
 class Agent:
 
@@ -80,3 +81,33 @@ class Agent:
                 return parsed
         
         return None
+    
+    def request_tool(self, user_input: str):
+        prompt = f"""{self.system_prompt}
+        
+        You are a tool-calling assistant. When asked a math quesetion, you must respond with ONLY valid JSON.
+        
+        Available tool: calculator
+        - Parameters: a (number), b (number), operation ("add", "subtract", "multiply", or "divide")
+
+        CRITICAL INSTRUCTION:
+        1. Respond with ONLY valid JSON
+        2. No explanations, no markdown, no other text
+        3. Start your response with {{ and end with }}
+
+        Example format:
+        {{"tool": "calculator", "arguments": {{"a": 42, "b": 7, "operation": "multiply"}}}}
+
+        User request: {user_input}
+
+        Response (JSON only):
+        """
+        for attempt in range(3):
+            response = self.llm.generate(prompt, temperature=0.0)
+            parsed = extract_json_from_text(response)
+
+            if parsed and "tool" in parsed and "arguments" in parsed:
+                return parsed
+            
+    def execute_tool_call(self, tool_call: dict):
+        return execute_tool(tool_call["tool"], tool_call["arguments"])
