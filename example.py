@@ -24,11 +24,16 @@ def structured_output():
 
     print(f"Structured result: {result}")
 
+def decision_output():
+    agent = Agent("models/Llama-3.2-3B-Instruct-Q4_K_M.gguf")
+    choices=["answer_question","summarize_text","translate"]
+    decision = agent.decide("Can you summarize this article for me?", choices)
+    print(f"Decision: {decision}")
+
 def main():
     try:
-        basic_chat()
-        print("\n" + "="*20)
-        structured_output()
+        print("\n" + "="*50)
+        decision_output()
     except Exception as e:
         print(f"\n Unexpected error: {e}")
 

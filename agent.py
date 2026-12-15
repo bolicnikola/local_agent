@@ -25,6 +25,39 @@ class Agent:
         #response = response.replace('<SYSTEM>', '').replace('</SYSTEM>', '')
         #response = response.replace('<USER>', '').replace('</USER>', '')
         return response
+    
+    def decide(self, user_input: str, choices: list[str]):
+        options = "\n".join(f"- {choice}" for choice in choices)
+
+        prompt = f"""{self.system_prompt}
+        You must chose ONE of the following options. Respond with ONLY valid JSON.
+
+        CRITICAL INSTRUCTIONS:
+            1. You respond ONLY with valid JSON
+            2. No explanations, no markdown, no other text
+            3. Start your response with {{ end with }}
+
+        Available choices:
+        {options}
+
+        Required JSON format:
+        {{"decision": "one_of_the_choices_above"}}
+
+        User request: {user_input}
+
+        Response (JSON only):
+        """
+        for attempt in range(3):
+            response = self.llm.generate(prompt, temperature=0.0)
+            parsed = extract_json_from_text(response)
+
+            if parsed and "decision" in parsed:
+                decision = parsed["decision"]
+                if decision in choices:
+                    return decision
+                
+        return None
+
 
     def generate_structured(self, user_input: str, schema: str):
         prompt = f"""{self.system_prompt}
