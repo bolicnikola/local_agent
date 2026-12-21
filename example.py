@@ -30,10 +30,19 @@ def decision_output():
     decision = agent.decide("Can you summarize this article for me?", choices)
     print(f"Decision: {decision}")
 
+def tool_call():
+    agent = Agent("models/Llama-3.2-3B-Instruct-Q4_K_M.gguf")
+    tool_call = agent.request_tool("What is 42 * 7?")
+    print(f"Tool request: {tool_call}")
+
+    if tool_call:
+        result = agent.execute_tool_call(tool_call)
+        print(f"Tool result: {result}")
+
 def main():
     try:
         print("\n" + "="*50)
-        decision_output()
+        tool_call()
     except Exception as e:
         print(f"\n Unexpected error: {e}")
 

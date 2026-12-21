@@ -1,4 +1,4 @@
-def calculator(a: float, b: float, operation str = "add"):
+def calculator(a: float, b: float, operation: str = "add"):
     operations = {
         "add": lambda x, y: x + y,
         "subtract": lambda x, y: x - y,
